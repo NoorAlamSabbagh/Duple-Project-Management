@@ -12,7 +12,6 @@ const router = express.Router();
 
 const { protect } = require('../middleware/auth');
 
-// Re-route into other resource routers
 const boardRouter = require('./board');
 router.use('/:projectId/boards', boardRouter);
 

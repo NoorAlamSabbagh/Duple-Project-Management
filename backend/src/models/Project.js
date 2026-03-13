@@ -25,18 +25,17 @@ const projectSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    collection: 'Projects',
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
   }
 );
 
-// Cascade delete boards when a project is deleted
 projectSchema.pre('deleteOne', { document: true, query: false }, async function (next) {
   await this.model('Board').deleteMany({ project: this._id });
   next();
 });
 
-// Virtual for boards
 projectSchema.virtual('boards', {
   ref: 'Board',
   localField: '_id',

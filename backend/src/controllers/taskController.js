@@ -2,9 +2,6 @@ const Task = require('../models/Task');
 const Board = require('../models/Board');
 const Project = require('../models/Project');
 
-// @desc    Get tasks for a board
-// @route   GET /api/boards/:boardId/tasks
-// @access  Private
 exports.getTasks = async (req, res, next) => {
   try {
     const { boardId } = req.params;
@@ -34,9 +31,6 @@ exports.getTasks = async (req, res, next) => {
   }
 };
 
-// @desc    Get single task
-// @route   GET /api/tasks/:id
-// @access  Private
 exports.getTask = async (req, res, next) => {
   try {
     const task = await Task.findById(req.params.id)
@@ -57,9 +51,6 @@ exports.getTask = async (req, res, next) => {
   }
 };
 
-// @desc    Create new task
-// @route   POST /api/boards/:boardId/tasks
-// @access  Private
 exports.createTask = async (req, res, next) => {
   try {
     const { title, description, priority, dueDate, assignedUser } = req.body;
@@ -73,7 +64,6 @@ exports.createTask = async (req, res, next) => {
 
     const project = await Project.findById(board.project);
 
-    // Check if user is owner or member
     if (
       project.owner.toString() !== req.user.id &&
       !project.members.includes(req.user.id)
@@ -107,8 +97,6 @@ exports.createTask = async (req, res, next) => {
 };
 
 // @desc    Update task
-// @route   PUT /api/tasks/:id
-// @access  Private
 exports.updateTask = async (req, res, next) => {
   try {
     let task = await Task.findById(req.params.id);
@@ -119,7 +107,6 @@ exports.updateTask = async (req, res, next) => {
 
     const project = await Project.findById(task.project);
 
-    // Check if user is owner or member
     if (
       project.owner.toString() !== req.user.id &&
       !project.members.includes(req.user.id)
@@ -127,7 +114,6 @@ exports.updateTask = async (req, res, next) => {
       return res.status(403).json({ message: 'Not authorized to update tasks' });
     }
 
-    // Track activity if status changed
     if (req.body.status && req.body.status !== task.status) {
       task.activityHistory.push({
         user: req.user.id,
@@ -135,18 +121,15 @@ exports.updateTask = async (req, res, next) => {
       });
     }
 
-    // Track activity if board changed (for drag & drop)
-    if (req.body.board && req.body.board.toString() !== task.board.toString()) {
+    if (req.body.assignedUser && req.body.assignedUser !== (task.assignedUser ? task.assignedUser.toString() : null)) {
       task.activityHistory.push({
         user: req.user.id,
-        action: 'Task moved to another board',
+        action: `Assigned user changed`,
       });
     }
 
-    task = await Task.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    Object.assign(task, req.body);
+    await task.save();
 
     res.status(200).json({
       success: true,
@@ -157,9 +140,6 @@ exports.updateTask = async (req, res, next) => {
   }
 };
 
-// @desc    Delete task
-// @route   DELETE /api/tasks/:id
-// @access  Private
 exports.deleteTask = async (req, res, next) => {
   try {
     const task = await Task.findById(req.params.id);
@@ -170,7 +150,6 @@ exports.deleteTask = async (req, res, next) => {
 
     const project = await Project.findById(task.project);
 
-    // Check if user is owner or member
     if (
       project.owner.toString() !== req.user.id &&
       !project.members.includes(req.user.id)
@@ -189,9 +168,6 @@ exports.deleteTask = async (req, res, next) => {
   }
 };
 
-// @desc    Add comment to task
-// @route   POST /api/tasks/:id/comments
-// @access  Private
 exports.addComment = async (req, res, next) => {
   try {
     const { text } = req.body;

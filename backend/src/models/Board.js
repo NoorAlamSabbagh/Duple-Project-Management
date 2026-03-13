@@ -15,6 +15,7 @@ const boardSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    collection: 'Boards',
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
   }

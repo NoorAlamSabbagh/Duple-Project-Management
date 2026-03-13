@@ -72,6 +72,7 @@ const taskSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    collection: 'Tasks'
   }
 );
 
