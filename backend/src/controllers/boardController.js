@@ -1,9 +1,6 @@
 const Board = require('../models/Board');
 const Project = require('../models/Project');
 
-// @desc    Get boards for a project
-// @route   GET /api/projects/:projectId/boards
-// @access  Private
 exports.getBoards = async (req, res, next) => {
   try {
     const boards = await Board.find({ project: req.params.projectId }).populate('tasks');
@@ -18,9 +15,6 @@ exports.getBoards = async (req, res, next) => {
   }
 };
 
-// @desc    Get single board
-// @route   GET /api/boards/:id
-// @access  Private
 exports.getBoard = async (req, res, next) => {
   try {
     const board = await Board.findById(req.params.id).populate('tasks');
@@ -38,9 +32,6 @@ exports.getBoard = async (req, res, next) => {
   }
 };
 
-// @desc    Create new board
-// @route   POST /api/projects/:projectId/boards
-// @access  Private
 exports.createBoard = async (req, res, next) => {
   try {
     const { name } = req.body;
@@ -52,7 +43,6 @@ exports.createBoard = async (req, res, next) => {
       return res.status(404).json({ message: 'Project not found' });
     }
 
-    // Check if user is owner or member
     if (
       project.owner.toString() !== req.user.id &&
       !project.members.includes(req.user.id)
@@ -74,9 +64,6 @@ exports.createBoard = async (req, res, next) => {
   }
 };
 
-// @desc    Update board
-// @route   PUT /api/boards/:id
-// @access  Private
 exports.updateBoard = async (req, res, next) => {
   try {
     let board = await Board.findById(req.params.id);
@@ -87,7 +74,6 @@ exports.updateBoard = async (req, res, next) => {
 
     const project = await Project.findById(board.project);
 
-    // Check if user is owner or member
     if (
       project.owner.toString() !== req.user.id &&
       !project.members.includes(req.user.id)
@@ -109,9 +95,6 @@ exports.updateBoard = async (req, res, next) => {
   }
 };
 
-// @desc    Delete board
-// @route   DELETE /api/boards/:id
-// @access  Private
 exports.deleteBoard = async (req, res, next) => {
   try {
     const board = await Board.findById(req.params.id);
@@ -122,7 +105,6 @@ exports.deleteBoard = async (req, res, next) => {
 
     const project = await Project.findById(board.project);
 
-    // Check if user is owner or member
     if (
       project.owner.toString() !== req.user.id &&
       !project.members.includes(req.user.id)

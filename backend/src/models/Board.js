@@ -21,7 +21,6 @@ const boardSchema = new mongoose.Schema(
   }
 );
 
-// Virtual for tasks
 boardSchema.virtual('tasks', {
   ref: 'Task',
   localField: '_id',
@@ -29,7 +28,6 @@ boardSchema.virtual('tasks', {
   justOne: false,
 });
 
-// Cascade delete tasks when a board is deleted
 boardSchema.pre('deleteOne', { document: true, query: false }, async function (next) {
   await this.model('Task').deleteMany({ board: this._id });
   next();
